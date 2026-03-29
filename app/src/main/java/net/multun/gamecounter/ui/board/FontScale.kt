@@ -4,6 +4,7 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
@@ -59,4 +60,18 @@ fun WithScaledFontSize(
     content: @Composable () -> Unit
 ) {
     WithFontSize(scale.apply(sizeClass), lineHeight, baseStyle, content)
+}
+
+
+fun fitFontSize(
+    textMeasurer: TextMeasurer,
+    text: String,
+    baseFontSize: TextUnit,
+    maxWidthPx: Float,
+): TextUnit {
+    if (maxWidthPx <= 0f || text.isEmpty()) return baseFontSize
+    val measured = textMeasurer.measure(text, TextStyle(fontSize = baseFontSize))
+    if (measured.size.width <= maxWidthPx) return baseFontSize
+    val scale = maxWidthPx / measured.size.width
+    return baseFontSize * scale.coerceAtLeast(0.3f)
 }

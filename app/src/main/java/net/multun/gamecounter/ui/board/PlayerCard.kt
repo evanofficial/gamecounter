@@ -161,6 +161,7 @@ fun Player(
                         player = player,
                         modifier = Modifier.fillMaxSize(),
                         counterScale = counterScale,
+                        cardWidth = maxWidth,
                         onEditCounter = { modal = PlayerModal.COUNTER_UPDATE },
                         onUpdateCounter = onUpdateCounter,
                         onSelectCounter = onSelectCounter,

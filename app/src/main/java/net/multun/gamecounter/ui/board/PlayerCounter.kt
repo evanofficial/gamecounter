@@ -171,6 +171,7 @@ fun PlayerCounter(
     onEditColor: () -> Unit,
     modifier: Modifier = Modifier,
     counterScale: FontScale,
+    cardWidth: Dp,
 ) {
     ConstraintLayout(playerCounterLayout(), modifier = modifier) {
         val counter = player.counters.find { it.id == player.selectedCounter }!!
@@ -198,10 +199,21 @@ fun PlayerCounter(
         }
 
         // counter
-        WithScaledFontSize(counterScale, MAIN_CARD_TEXT, lineHeight = 1f) {
+        val counterText = formatInteger(counter.value)
+        val baseFontSize = counterScale.apply(MAIN_CARD_TEXT)
+        val textMeasurer = rememberTextMeasurer()
+        val density = LocalDensity.current
+        val maxTextWidth = (cardWidth - 96.dp).coerceAtLeast(cardWidth * 0.3f)
+        val fittedFontSize = remember(counterText, baseFontSize, maxTextWidth) {
+            val maxWidthPx = with(density) { maxTextWidth.toPx() }
+            fitFontSize(textMeasurer, counterText, baseFontSize, maxWidthPx)
+        }
+        WithFontSize(fittedFontSize, lineHeight = 1f) {
             Text(
-                text = formatInteger(counter.value),
-                modifier = Modifier.layoutId("counterValue").clickable(onClick = onEditCounter)
+                text = counterText,
+                modifier = Modifier.layoutId("counterValue").clickable(onClick = onEditCounter),
+                maxLines = 1,
+                softWrap = false,
             )
         }
 
